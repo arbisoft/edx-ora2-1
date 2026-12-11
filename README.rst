@@ -1,44 +1,90 @@
-Open Response Assessment |build-status| |coverage-status|
-=========================================================
+LitmusTest ORA2 (Open Response Assessment)
+==========================================
 
-`User docs <http://edx.readthedocs.org/projects/edx-partner-course-staff/en/latest/exercises_tools/open_response_assessments/index.html>`_
+This repository is the LitmusTest fork of edX's `Open Response Assessment
+(ORA2) <https://github.com/openedx/edx-ora2>`_ XBlock. In addition to the
+upstream ORA functionality (self / peer / staff assessment, rubrics, file
+uploads, etc.), this fork adds a **sandboxed, multi-language code-execution
+environment** so that ORA problems can accept and automatically grade source
+code submissions.
 
+Because it is a fork, most of the upstream ORA concepts and the general
+developer workflow still apply. The sections below describe what is specific
+to this fork; see `Upstream documentation`_ for the rest.
 
-Installation, Tests, and other Developer Tasks
-==============================================
+What this fork adds
+-------------------
 
-edX engineers follow the `guides on our wiki <https://openedx.atlassian.net/wiki/spaces/EDUCATOR/pages/9765004/ORA+Developer+Guide>`_.
-Reading this page before contributing is highly recommended.
+* A pluggable **code execution subsystem** (``openassessment/xblock/code_executor``)
+  that runs learner-submitted code inside sandboxed Docker containers using
+  `epicbox <https://github.com/StepicOrg/epicbox>`_.
+* Support for many languages and runtimes out of the box — Python (incl. an
+  ML/data variant), JavaScript/Node.js, Java, C++, Go, Kotlin, .NET, PHP,
+  Swift, React (tsx), and a plain-text "Text Paragraph" executor.
+* Per-language resource limits (CPU time, wall-clock time, memory, processes).
+* **Question attachments** that are made available to the execution environment,
+  with on-disk caching and a periodic cleanup task.
+* A "show file read code" authoring option that seeds the editor with sample
+  code for reading an input file in the selected language.
+
+For an architecture overview of the execution subsystem, the full list of
+supported languages, their limits, and how to add a new executor, see
+`docs/code_executor.rst <docs/code_executor.rst>`_. Design notes live under
+`docs/decisions/ <docs/decisions/>`_.
+
+Installation
+------------
+
+A working Docker daemon is required for the code-execution subsystem; the
+language images referenced in the executor configs must be available to the
+host running the grader.
+
+Install Python packages, Node packages, and build the static assets::
+
+    make install
+
+The individual steps are also available as ``make install-python``,
+``make install-js``, and ``make install-test``. Static JS/CSS is (re)built with
+``make javascript`` and ``make sass``.
+
+Tests and quality checks
+------------------------
+
+Run the full suite (lint + Python + JS)::
+
+    make test
+
+Or the individual targets::
+
+    make quality      # jshint, eslint, pep8, pylint
+    make test-python  # Django/Python unit tests via coverage
+    make test-js      # Karma/Jasmine JS tests
+
+Acceptance and accessibility tests require a functioning sandbox::
+
+    make test-acceptance
+    make test-a11y
+
+See the `Makefile <Makefile>`_ for the complete list of targets (translations,
+requirement upgrades, etc.).
+
+Upstream documentation
+----------------------
+
+This fork tracks edX ORA2. For general ORA concepts and authoring, the upstream
+resources remain the best reference:
+
+* Open edX ORA documentation: https://docs.openedx.org/
+* Upstream repository: https://github.com/openedx/edx-ora2
 
 License
-=======
+-------
 
 The code in this repository is licensed under version 3 of the AGPL unless
-otherwise noted.
-
-Please see ``LICENSE.txt`` for details.
-
-How to Contribute
-=================
-
-Contributions are very welcome. The easiest way is to fork this repo, and then make a pull request from your fork. The first time you make a pull request, you may be asked to sign a Contributor Agreement.
+otherwise noted. Please see ``LICENSE`` for details.
 
 Reporting Security Issues
-=========================
+-------------------------
 
-Please do not report security issues in public. Please email security@edx.org
-
-Mailing List and Slack
-======================
-
-You can get help with this code on our `mailing lists`_ or in real-time conversations on `Slack`_.
-
-.. _mailing lists: https://open.edx.org/getting-help
-.. _Slack: https://open.edx.org/getting-help
-
-.. |build-status| image:: https://travis-ci.org/edx/edx-ora2.png?branch=master
-   :target: https://travis-ci.org/edx/edx-ora2
-   :alt: Travis build status
-.. |coverage-status| image:: https://coveralls.io/repos/edx/edx-ora2/badge.png?branch=master
-   :target: https://coveralls.io/r/edx/edx-ora2?branch=master
-   :alt: Coverage badge
+Please do not report security issues in public. Report them privately to the
+maintainers of this fork.
