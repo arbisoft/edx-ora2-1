@@ -1,10 +1,17 @@
 **Add support to show input file read code in the editor by default**
-=======================================
+=====================================================================
 
 Status
 ------
 
- *Approved*
+ *Approved* (implemented)
+
+.. note::
+
+   As implemented, the XBlock field and Studio setting are named
+   ``show_file_read_code`` (see ``openassessment/xblock/openassessmentblock.py``,
+   ``studio_mixin.py`` and ``schema.py``), not ``show_read_input_file_code`` as
+   written below. The behavior matches this decision.
 
 Context
 -------
@@ -30,7 +37,7 @@ Decisions
 - Display the default read input file code in the editor
 
   - Default read input file code will be loaded on language changed from the drop-down in the selected language
-   - Refer to *Appendix A* for the example of a sample input file read code concerning language
+  - Refer to *Appendix A* for the example of a sample input file read code concerning language
 
   - Default read input file code will only be displayed in the editor is empty or contains the default code of any language
   - Default read input file code will only displayed if author select true for value of `show_read_input_file_code`.
